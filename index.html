@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -34,11 +34,14 @@ h1 span { color: #40dec5; }
 
 main {
   max-width: 1100px;
-  margin: 45px auto;
+  margin: 40px auto;
   padding: 0 20px;
+}
+
+.grid {
   display: grid;
   grid-template-columns: 1.5fr 1fr;
-  gap: 25px;
+  gap: 22px;
 }
 
 .panel {
@@ -46,6 +49,7 @@ main {
   border: 1px solid #29394e;
   border-radius: 15px;
   padding: 20px;
+  margin-bottom: 22px;
 }
 
 .camera {
@@ -53,7 +57,6 @@ main {
   background: #050a11;
   border-radius: 10px;
   overflow: hidden;
-  min-height: 300px;
 }
 
 video {
@@ -71,23 +74,29 @@ canvas {
   pointer-events: none;
 }
 
-h2 { color: #40dec5; font-size: 35px; }
+h2 { color: #40dec5; font-size: 32px; }
 
 .muted {
   color: #8294aa;
   font-size: 13px;
+  line-height: 1.6;
+}
+
+button, select, input {
+  width: 100%;
+  border: 1px solid #33465e;
+  border-radius: 8px;
+  padding: 13px;
+  margin-top: 10px;
+  font-size: 14px;
 }
 
 button {
-  width: 100%;
-  border: 0;
-  padding: 14px;
-  margin-top: 12px;
-  border-radius: 8px;
   background: #40dec5;
   color: #06130f;
   font-weight: bold;
   cursor: pointer;
+  border: none;
 }
 
 button.secondary {
@@ -95,9 +104,39 @@ button.secondary {
   color: white;
 }
 
+button.danger {
+  background: #542d3a;
+  color: #ffb5c3;
+}
+
 button:disabled {
-  opacity: .5;
+  opacity: .4;
   cursor: not-allowed;
+}
+
+select, input {
+  background: #0b1420;
+  color: white;
+}
+
+.stat {
+  background: #0b1420;
+  padding: 17px;
+  border-radius: 10px;
+  margin-top: 12px;
+}
+
+.stat strong {
+  font-size: 27px;
+  color: #40dec5;
+}
+
+.label-count {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid #29394e;
+  font-size: 14px;
 }
 
 footer {
@@ -107,7 +146,8 @@ footer {
 }
 
 @media(max-width:700px) {
-  main { grid-template-columns: 1fr; }
+  .grid { grid-template-columns: 1fr; }
+  header { gap: 10px; flex-wrap: wrap; }
 }
 </style>
 </head>
@@ -121,42 +161,126 @@ footer {
 
 <main>
 
-  <section class="panel">
-    <p class="muted">LIVE COMPUTER VISION</p>
-    <div class="camera">
-      <video id="video" autoplay muted playsinline></video>
-      <canvas id="canvas"></canvas>
+  <!-- LIVE RECOGNITION -->
+  <section class="grid">
+
+    <div class="panel">
+      <p class="muted">LIVE COMPUTER VISION</p>
+
+      <div class="camera">
+        <video id="video" autoplay muted playsinline></video>
+        <canvas id="canvas"></canvas>
+      </div>
+
+      <button id="start">START CAMERA</button>
+      <p class="muted" id="cameraStatus">
+        Camera has not started.
+      </p>
     </div>
-    <button id="start">START CAMERA</button>
-    <p class="muted" id="cameraStatus">
-      Camera has not started.
-    </p>
+
+    <div class="panel">
+      <p class="muted">BASIC GESTURE ESTIMATE</p>
+      <h2 id="result">WAITING...</h2>
+      <p class="muted" id="details">
+        Show your hand to the camera.
+      </p>
+
+      <button id="speak">SPEAK RESULT</button>
+      <button class="secondary" id="clear">CLEAR RESULT</button>
+
+      <hr style="border-color:#29394e;margin:25px 0">
+
+      <p class="muted">SYSTEM FEATURES</p>
+      <p>• Live hand detection</p>
+      <p>• 21 hand landmarks</p>
+      <p>• Basic gesture estimates</p>
+      <p>• Custom dataset collection</p>
+    </div>
+
   </section>
 
+  <!-- TRAINING LAB -->
   <section class="panel">
-    <p class="muted">RECOGNISED GESTURE</p>
-    <h2 id="result">WAITING...</h2>
-    <p class="muted" id="details">
-      Show your hand to the camera.
+
+    <p class="muted">MODULE 02 / MACHINE LEARNING</p>
+    <h2>Training Lab</h2>
+
+    <p class="muted">
+      Collect labelled hand-landmark examples to create
+      a dataset for training a custom gesture classifier.
     </p>
 
-    <button id="speak">SPEAK RESULT</button>
-    <button class="secondary" id="clear">CLEAR RESULT</button>
+    <div class="grid">
+
+      <div>
+        <p class="muted">SELECT GESTURE LABEL</p>
+
+        <select id="label">
+          <option value="A">A</option>
+          <option value="B">B</option>
+          <option value="C">C</option>
+          <option value="D">D</option>
+          <option value="E">E</option>
+          <option value="HELP">HELP</option>
+          <option value="WATER">WATER</option>
+          <option value="YES">YES</option>
+          <option value="NO">NO</option>
+          <option value="STOP">STOP</option>
+        </select>
+
+        <p class="muted">
+          Only collect a label after checking that the
+          handshape is authentic for Indian Sign Language.
+          Some signs require two hands or movement.
+        </p>
+
+        <button id="capture" disabled>
+          CAPTURE SAMPLE
+        </button>
+
+        <button class="secondary" id="export">
+          EXPORT DATASET JSON
+        </button>
+
+        <button class="danger" id="delete">
+          CLEAR DATASET
+        </button>
+      </div>
+
+      <div>
+        <div class="stat">
+          <p class="muted">TOTAL SAMPLES COLLECTED</p>
+          <strong id="total">0</strong>
+        </div>
+
+        <div class="stat">
+          <p class="muted">CURRENT HAND STATUS</p>
+          <strong id="handStatus" style="font-size:19px">
+            NOT DETECTED
+          </strong>
+        </div>
+      </div>
+
+    </div>
 
     <hr style="border-color:#29394e;margin:25px 0">
 
-    <p class="muted">CURRENT FEATURES</p>
-    <p>• Hand detection</p>
-    <p>• 21 hand landmarks</p>
-    <p>• Basic gesture classification</p>
-    <p>• Text and voice output</p>
+    <p class="muted">DATASET BREAKDOWN</p>
+    <div id="breakdown">
+      No samples collected yet.
+    </div>
+
+    <p class="muted" id="datasetMessage">
+      Start the camera and show a hand to begin collecting samples.
+    </p>
+
   </section>
 
-</main>
+  <footer>
+    SignSpeak AI · Experimental Computer Vision Project
+  </footer>
 
-<footer>
-  SignSpeak AI · Experimental Computer Vision Project
-</footer>
+</main>
 
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
@@ -171,10 +295,17 @@ const details = document.getElementById("details");
 const status = document.getElementById("status");
 const cameraStatus = document.getElementById("cameraStatus");
 
+const captureButton = document.getElementById("capture");
+const labelSelect = document.getElementById("label");
+
 let stream = null;
 let running = false;
 let busy = false;
 let latest = "WAITING...";
+let latestLandmarks = null;
+let latestHandedness = null;
+
+let dataset = [];
 
 function classify(lm) {
   const fingers = [
@@ -200,6 +331,62 @@ function classify(lm) {
   return "UNKNOWN";
 }
 
+// Convert landmarks into normalized numerical features.
+function normalizeLandmarks(landmarks) {
+  const wrist = landmarks[0];
+
+  const relative = landmarks.map(point => ({
+    x: point.x - wrist.x,
+    y: point.y - wrist.y,
+    z: point.z - wrist.z
+  }));
+
+  let scale = 0;
+
+  relative.forEach(point => {
+    scale = Math.max(
+      scale,
+      Math.abs(point.x),
+      Math.abs(point.y),
+      Math.abs(point.z)
+    );
+  });
+
+  if (scale === 0) scale = 1;
+
+  return relative.flatMap(point => [
+    point.x / scale,
+    point.y / scale,
+    point.z / scale
+  ]);
+}
+
+function updateDataset() {
+  document.getElementById("total").textContent =
+    dataset.length;
+
+  const counts = {};
+
+  dataset.forEach(sample => {
+    counts[sample.label] =
+      (counts[sample.label] || 0) + 1;
+  });
+
+  const breakdown = document.getElementById("breakdown");
+
+  if (dataset.length === 0) {
+    breakdown.textContent = "No samples collected yet.";
+  } else {
+    breakdown.innerHTML = Object.entries(counts)
+      .map(([label, count]) =>
+        `<div class="label-count">
+          <span>${label}</span>
+          <strong>${count} samples</strong>
+        </div>`
+      ).join("");
+  }
+}
+
 function onResults(data) {
   if (!video.videoWidth) return;
 
@@ -208,17 +395,35 @@ function onResults(data) {
 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-  const detected = data.multiHandLandmarks &&
-                   data.multiHandLandmarks.length > 0;
+  const detected =
+    data.multiHandLandmarks &&
+    data.multiHandLandmarks.length > 0;
 
   if (!detected) {
     latest = "WAITING...";
+    latestLandmarks = null;
+    latestHandedness = null;
+
     result.textContent = latest;
     details.textContent = "No hand detected.";
+
+    document.getElementById("handStatus").textContent =
+      "NOT DETECTED";
+
+    captureButton.disabled = true;
     return;
   }
 
   const landmarks = data.multiHandLandmarks[0];
+
+  latestLandmarks = landmarks.map(point => ({
+    x: point.x,
+    y: point.y,
+    z: point.z
+  }));
+
+  latestHandedness =
+    data.multiHandedness?.[0]?.label || "Unknown";
 
   drawConnectors(ctx, landmarks, HAND_CONNECTIONS, {
     color: "#40dec5",
@@ -232,8 +437,15 @@ function onResults(data) {
   });
 
   latest = classify(landmarks);
+
   result.textContent = latest;
-  details.textContent = "Hand detected · 21 landmarks tracked";
+  details.textContent =
+    "Hand detected · 21 landmarks tracked";
+
+  document.getElementById("handStatus").textContent =
+    "DETECTED";
+
+  captureButton.disabled = false;
 }
 
 const hands = new Hands({
@@ -255,21 +467,25 @@ async function processFrames() {
 
   if (video.readyState >= 2 && !busy) {
     busy = true;
+
     try {
       await hands.send({image: video});
     } catch (error) {
       cameraStatus.textContent =
         "Detection error: " + error.message;
     }
+
     busy = false;
   }
 
-  requestAnimationFrame(processFrames);
+  if (running) requestAnimationFrame(processFrames);
 }
 
+// START CAMERA
 document.getElementById("start").onclick = async () => {
   try {
-    cameraStatus.textContent = "Requesting camera access...";
+    cameraStatus.textContent =
+      "Requesting camera access...";
 
     stream = await navigator.mediaDevices.getUserMedia({
       video: {
@@ -288,9 +504,12 @@ document.getElementById("start").onclick = async () => {
     await video.play();
 
     running = true;
+
     status.textContent = "● SYSTEM ONLINE";
     status.style.color = "#40dec5";
-    cameraStatus.textContent = "Camera active. Show your hand!";
+
+    cameraStatus.textContent =
+      "Camera active. Show your hand!";
 
     document.getElementById("start").disabled = true;
 
@@ -302,6 +521,74 @@ document.getElementById("start").onclick = async () => {
   }
 };
 
+// CAPTURE A DATASET SAMPLE
+captureButton.onclick = () => {
+  if (!latestLandmarks) {
+    alert("No hand detected. Show your hand first.");
+    return;
+  }
+
+  const features = normalizeLandmarks(latestLandmarks);
+
+  const sample = {
+    label: labelSelect.value,
+    handedness: latestHandedness,
+    timestamp: new Date().toISOString(),
+    features: features
+  };
+
+  dataset.push(sample);
+
+  updateDataset();
+
+  document.getElementById("datasetMessage").textContent =
+    "Sample saved for " + sample.label +
+    ". Total samples: " + dataset.length;
+};
+
+// EXPORT DATASET
+document.getElementById("export").onclick = () => {
+  if (dataset.length === 0) {
+    alert("Collect some samples first!");
+    return;
+  }
+
+  const output = {
+    project: "SignSpeak AI",
+    datasetVersion: 1,
+    featureDescription:
+      "21 landmarks, normalized relative to wrist, XYZ coordinates",
+    sampleCount: dataset.length,
+    samples: dataset
+  };
+
+  const blob = new Blob(
+    [JSON.stringify(output, null, 2)],
+    {type: "application/json"}
+  );
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = "signspeak-dataset.json";
+  link.click();
+
+  URL.revokeObjectURL(url);
+};
+
+// CLEAR DATASET
+document.getElementById("delete").onclick = () => {
+  if (!confirm("Delete all collected samples?")) return;
+
+  dataset = [];
+  updateDataset();
+
+  document.getElementById("datasetMessage").textContent =
+    "Dataset cleared.";
+};
+
+// SPEAK RESULT
 document.getElementById("speak").onclick = () => {
   if (latest === "WAITING...") return;
 
@@ -309,6 +596,7 @@ document.getElementById("speak").onclick = () => {
   speechSynthesis.speak(speech);
 };
 
+// CLEAR RESULT
 document.getElementById("clear").onclick = () => {
   latest = "WAITING...";
   result.textContent = latest;
@@ -324,3 +612,4 @@ window.addEventListener("beforeunload", () => {
 
 </body>
 </html>
+```
