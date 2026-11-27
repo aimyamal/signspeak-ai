@@ -1,0 +1,326 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SignSpeak AI</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #090e17;
+  color: #eaf2ff;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  padding: 25px 6%;
+  border-bottom: 1px solid #243348;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+h1 { margin: 0; font-size: 27px; }
+h1 span { color: #40dec5; }
+
+.status {
+  color: #ffc66d;
+  font-size: 13px;
+}
+
+main {
+  max-width: 1100px;
+  margin: 45px auto;
+  padding: 0 20px;
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 25px;
+}
+
+.panel {
+  background: #121c2b;
+  border: 1px solid #29394e;
+  border-radius: 15px;
+  padding: 20px;
+}
+
+.camera {
+  position: relative;
+  background: #050a11;
+  border-radius: 10px;
+  overflow: hidden;
+  min-height: 300px;
+}
+
+video {
+  width: 100%;
+  display: block;
+  transform: scaleX(-1);
+}
+
+canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: scaleX(-1);
+  pointer-events: none;
+}
+
+h2 { color: #40dec5; font-size: 35px; }
+
+.muted {
+  color: #8294aa;
+  font-size: 13px;
+}
+
+button {
+  width: 100%;
+  border: 0;
+  padding: 14px;
+  margin-top: 12px;
+  border-radius: 8px;
+  background: #40dec5;
+  color: #06130f;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button.secondary {
+  background: #26374d;
+  color: white;
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+footer {
+  text-align: center;
+  color: #718198;
+  padding: 25px;
+}
+
+@media(max-width:700px) {
+  main { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>SignSpeak<span> AI</span></h1>
+  <div class="status" id="status">● SYSTEM OFFLINE</div>
+</header>
+
+<main>
+
+  <section class="panel">
+    <p class="muted">LIVE COMPUTER VISION</p>
+    <div class="camera">
+      <video id="video" autoplay muted playsinline></video>
+      <canvas id="canvas"></canvas>
+    </div>
+    <button id="start">START CAMERA</button>
+    <p class="muted" id="cameraStatus">
+      Camera has not started.
+    </p>
+  </section>
+
+  <section class="panel">
+    <p class="muted">RECOGNISED GESTURE</p>
+    <h2 id="result">WAITING...</h2>
+    <p class="muted" id="details">
+      Show your hand to the camera.
+    </p>
+
+    <button id="speak">SPEAK RESULT</button>
+    <button class="secondary" id="clear">CLEAR RESULT</button>
+
+    <hr style="border-color:#29394e;margin:25px 0">
+
+    <p class="muted">CURRENT FEATURES</p>
+    <p>• Hand detection</p>
+    <p>• 21 hand landmarks</p>
+    <p>• Basic gesture classification</p>
+    <p>• Text and voice output</p>
+  </section>
+
+</main>
+
+<footer>
+  SignSpeak AI · Experimental Computer Vision Project
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
+
+<script>
+const video = document.getElementById("video");
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+const result = document.getElementById("result");
+const details = document.getElementById("details");
+const status = document.getElementById("status");
+const cameraStatus = document.getElementById("cameraStatus");
+
+let stream = null;
+let running = false;
+let busy = false;
+let latest = "WAITING...";
+
+function classify(lm) {
+  const fingers = [
+    lm[8].y < lm[6].y,
+    lm[12].y < lm[10].y,
+    lm[16].y < lm[14].y,
+    lm[20].y < lm[18].y
+  ];
+
+  const count = fingers.filter(Boolean).length;
+
+  if (count === 4) return "OPEN HAND";
+  if (count === 0) return "FIST";
+
+  if (fingers[0] && !fingers[1] &&
+      !fingers[2] && !fingers[3])
+    return "POINT";
+
+  if (fingers[0] && fingers[1] &&
+      !fingers[2] && !fingers[3])
+    return "TWO FINGERS";
+
+  return "UNKNOWN";
+}
+
+function onResults(data) {
+  if (!video.videoWidth) return;
+
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  const detected = data.multiHandLandmarks &&
+                   data.multiHandLandmarks.length > 0;
+
+  if (!detected) {
+    latest = "WAITING...";
+    result.textContent = latest;
+    details.textContent = "No hand detected.";
+    return;
+  }
+
+  const landmarks = data.multiHandLandmarks[0];
+
+  drawConnectors(ctx, landmarks, HAND_CONNECTIONS, {
+    color: "#40dec5",
+    lineWidth: 4
+  });
+
+  drawLandmarks(ctx, landmarks, {
+    color: "#ffffff",
+    lineWidth: 2,
+    radius: 3
+  });
+
+  latest = classify(landmarks);
+  result.textContent = latest;
+  details.textContent = "Hand detected · 21 landmarks tracked";
+}
+
+const hands = new Hands({
+  locateFile: file =>
+    "https://cdn.jsdelivr.net/npm/@mediapipe/hands/" + file
+});
+
+hands.setOptions({
+  maxNumHands: 1,
+  modelComplexity: 1,
+  minDetectionConfidence: 0.7,
+  minTrackingConfidence: 0.6
+});
+
+hands.onResults(onResults);
+
+async function processFrames() {
+  if (!running) return;
+
+  if (video.readyState >= 2 && !busy) {
+    busy = true;
+    try {
+      await hands.send({image: video});
+    } catch (error) {
+      cameraStatus.textContent =
+        "Detection error: " + error.message;
+    }
+    busy = false;
+  }
+
+  requestAnimationFrame(processFrames);
+}
+
+document.getElementById("start").onclick = async () => {
+  try {
+    cameraStatus.textContent = "Requesting camera access...";
+
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: {
+        facingMode: "user",
+        width: {ideal: 640},
+        height: {ideal: 480}
+      }
+    });
+
+    video.srcObject = stream;
+
+    await new Promise(resolve => {
+      video.onloadedmetadata = resolve;
+    });
+
+    await video.play();
+
+    running = true;
+    status.textContent = "● SYSTEM ONLINE";
+    status.style.color = "#40dec5";
+    cameraStatus.textContent = "Camera active. Show your hand!";
+
+    document.getElementById("start").disabled = true;
+
+    processFrames();
+
+  } catch (error) {
+    status.textContent = "● SYSTEM ERROR";
+    cameraStatus.textContent = error.message;
+  }
+};
+
+document.getElementById("speak").onclick = () => {
+  if (latest === "WAITING...") return;
+
+  const speech = new SpeechSynthesisUtterance(latest);
+  speechSynthesis.speak(speech);
+};
+
+document.getElementById("clear").onclick = () => {
+  latest = "WAITING...";
+  result.textContent = latest;
+  details.textContent = "Show your hand to the camera.";
+};
+
+window.addEventListener("beforeunload", () => {
+  if (stream) {
+    stream.getTracks().forEach(track => track.stop());
+  }
+});
+</script>
+
+</body>
+</html>
